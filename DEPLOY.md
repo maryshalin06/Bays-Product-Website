@@ -18,7 +18,10 @@ Set up every account **in the store owner's name** so nothing needs transferring
 
 ## 2. Create the database (Neon)
 
-1. Sign up at **neon.tech**. Create a project in region **AWS Asia Pacific (Mumbai)**, database name `bays`.
+1. Sign up at **neon.tech** and create a project with database name `bays`.
+   - **Region:** the site's servers are set to Vercel's US East region (`iad1` in `vercel.json`), so pick **AWS US East (Ohio or N. Virginia)**.
+   - **For a store serving India**, pick **AWS Asia Pacific (Singapore)** instead, which is the nearest Neon region. Then change `vercel.json` to `"regions": ["sin1"]`.
+   - The website and database must be in the same region, otherwise pages load slowly.
 2. Copy the **pooled** connection string. It ends in `?sslmode=require` and is your `DATABASE_URL`.
 
 ## 3. Deploy on Vercel
