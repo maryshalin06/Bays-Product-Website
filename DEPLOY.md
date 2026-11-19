@@ -69,7 +69,7 @@ The dashboard has a **"Before you go live"** checklist. Work through it:
    - `RAZORPAY_KEY_SECRET` gets the Key Secret
 3. Add a **webhook**: Settings → Webhooks → Add.
    - URL: `https://<your-site>/api/webhooks/razorpay`
-   - Events: `payment.captured`, `payment.failed`, `refund.processed`, `refund.failed`
+   - Events: `payment.captured`, `order.paid`, `payment.failed`, `refund.processed`
    - Pick a secret and add it in Vercel as `RAZORPAY_WEBHOOK_SECRET`
 4. Redeploy, then place a test order using Razorpay's test cards or UPI (`success@razorpay`).
 5. Once KYC is approved, swap all three keys for the **Live** ones (`rzp_live_…`), create the
