@@ -1,4 +1,4 @@
-# Bay's — online store
+# Bay's online store
 
 Storefront and admin panel for Bay's (masala, milk, oils, jewels, silks and oil refill stations).
 
