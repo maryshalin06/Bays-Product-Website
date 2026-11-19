@@ -9,10 +9,8 @@ import type {
   Kiosk,
   KioskOilPrice,
   OilType,
-  Paise,
   Product,
   ProductQuery,
-  SortKey,
 } from "./types";
 
 /**

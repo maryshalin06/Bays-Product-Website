@@ -1,7 +1,7 @@
 import { fail, json, readJson, clientIp, sameOrigin } from "@/lib/http";
 import { rateLimit } from "@/lib/rate-limit";
 import { checkoutSchema } from "@/lib/validators";
-import { attachPayment, cancelOrder, CheckoutError, createPendingOrder } from "@/lib/checkout";
+import { attachPayment, cancelOrder, CheckoutError, createPendingOrder, expireStaleOrders } from "@/lib/checkout";
 import { getCurrentUser } from "@/lib/auth/guards";
 import { paymentMode } from "@/lib/env";
 import { createRazorpayOrder } from "@/lib/payments/razorpay";
@@ -24,6 +24,10 @@ export async function POST(req: Request) {
   const user = await getCurrentUser();
   const settings = await getSettings();
   if (!user && !settings.features.guestCheckout) return fail("Please sign in to check out.", 401);
+
+  // Release stock held by abandoned (unpaid > 30 min) orders before reserving more.
+  // The daily cron is a backstop; this keeps stock accurate on plans without frequent crons.
+  await expireStaleOrders(30).catch((e) => console.error("[checkout] expire stale failed", e));
 
   try {
     const { order } = await createPendingOrder({

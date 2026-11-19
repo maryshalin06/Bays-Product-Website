@@ -131,6 +131,8 @@ export function ShopProvider({ children }: { children: ReactNode }) {
   const [cartOpen, setCartOpen] = useState(false);
   const [announcement, setAnnouncement] = useState("");
 
+  // Hydrate from localStorage after mount (it doesn't exist during server render).
+  /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     const stored = safeRead<unknown[]>(CART_KEY, []);
     dispatch({ type: "hydrate", lines: Array.isArray(stored) ? stored.filter(isCartLine) : [] });
@@ -138,6 +140,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
     setWishlist(Array.isArray(wl) ? wl.filter((x): x is string => typeof x === "string") : []);
     setHydrated(true);
   }, []);
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   useEffect(() => {
     if (hydrated) safeWrite(CART_KEY, lines);

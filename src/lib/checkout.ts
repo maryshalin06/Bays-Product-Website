@@ -10,6 +10,8 @@ import { checkPincode, violatesProductRestriction } from "@/lib/serviceability";
 import type { CartLineInput, AddressInput } from "@/lib/validators";
 import { paymentMode } from "@/lib/env";
 import { refundRazorpayPayment } from "@/lib/payments/razorpay";
+import { sendMail } from "@/lib/mail";
+import { siteUrl } from "@/lib/env";
 
 export class CheckoutError extends Error {
   constructor(public code: string, message: string, public details?: unknown) {
@@ -313,7 +315,7 @@ export async function capturePayment(input: {
   };
 
   try {
-    return await db.$transaction(async (tx) => {
+    const outcome = await db.$transaction(async (tx) => {
       if (!(await claim(tx))) return { status: "already", orderId: order.id } as const;
       const items = [...order.items].filter((i) => i.variantId).sort((a, b) => a.variantId!.localeCompare(b.variantId!));
       const wasPending = order.status === "PENDING_PAYMENT";
@@ -334,6 +336,8 @@ export async function capturePayment(input: {
       }
       return { status: "confirmed", orderId: order.id } as const;
     });
+    if (outcome.status === "confirmed") await notifyOrderPlaced(order.id).catch((err) => console.error("[mail] order confirmation failed", err));
+    return outcome;
   } catch (e) {
     if (!(e instanceof StockUnavailable)) throw e;
     // Money was received but stock can no longer be honoured: record the payment, cancel, queue a refund.
@@ -442,4 +446,20 @@ export async function processRefund(refundId: string, actorId: string | null) {
     await db.refund.update({ where: { id: refundId }, data: { status: "FAILED" } });
     throw e;
   }
+}
+
+/** Order confirmation email to the customer. Best-effort: never blocks payment capture. */
+export async function notifyOrderPlaced(orderId: string) {
+  const o = await db.order.findUnique({ where: { id: orderId }, include: { items: true } });
+  if (!o) return;
+  const rs = (m: number) => `Rs ${(m / 100).toFixed(2)}`;
+  const lines = o.items.map((i) => `- ${i.productName} (${i.variantName}) x ${i.quantity}: ${rs(i.lineTotalMinor)}`).join("\n");
+  await sendMail({
+    to: o.email,
+    subject: `Your Bay's order ${o.number} is confirmed`,
+    text:
+      `Thank you for shopping with Bay's!\n\nOrder ${o.number}\n${lines}\n\n` +
+      `Delivery: ${o.shippingMinor ? rs(o.shippingMinor) : "Free"}\nTotal paid: ${rs(o.totalMinor)} (includes ${rs(o.taxIncludedMinor)} GST)\n\n` +
+      `Track your order: ${siteUrl()}/order/${o.trackingToken}\n\nGoodness for everyday life,\nBay's`,
+  });
 }

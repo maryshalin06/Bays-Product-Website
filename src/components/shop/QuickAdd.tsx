@@ -19,7 +19,7 @@ export function QuickAdd({ product }: { product: Product }) {
     return (
       <Link
         href={`/product/${product.slug}`}
-        className="rounded-full border-2 border-forest px-4 py-2 text-sm font-bold text-forest transition hover:bg-forest hover:text-cream"
+        className="whitespace-nowrap rounded-full border-2 border-forest px-3 py-2 text-xs font-bold text-forest transition hover:bg-forest hover:text-cream sm:px-4 sm:text-sm"
       >
         Choose size
       </Link>
@@ -31,7 +31,7 @@ export function QuickAdd({ product }: { product: Product }) {
       type="button"
       onClick={() => addToCart(product, available[0])}
       aria-label={`Add ${product.name} to cart`}
-      className="inline-flex items-center gap-1.5 rounded-full bg-forest px-4 py-2.5 text-sm font-bold text-cream transition hover:bg-forest-700"
+      className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-forest px-3 py-2.5 text-xs font-bold text-cream transition hover:bg-forest-700 sm:px-4 sm:text-sm"
     >
       <Plus aria-hidden className="h-4 w-4" />
       Add
