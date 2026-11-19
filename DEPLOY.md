@@ -34,17 +34,14 @@ Set up every account **in the store owner's name** so nothing needs transferring
 | `DATABASE_URL` | Neon connection string from step 2 |
 | `AUTH_SECRET` | A long random string. Generate one with `npx auth secret` or `openssl rand -base64 32` |
 | `NEXT_PUBLIC_SITE_URL` | `https://<your-project>.vercel.app` for now (change it when you add a domain) |
-| `AUTH_URL` | Same as `NEXT_PUBLIC_SITE_URL` |
 | `CRON_SECRET` | Another long random string |
-| `SEED_ADMIN_EMAIL` | The owner's email, which becomes the first admin login |
-| `SEED_ADMIN_PASSWORD` | A strong temporary password. Change it after first login. |
 
 3. Click **Deploy**. The build creates the database tables automatically (`npm run vercel-build`).
-4. **Load the categories and first admin**, once, from your computer:
-   ```bash
-   DATABASE_URL="<neon url>" SEED_ADMIN_EMAIL="..." SEED_ADMIN_PASSWORD="..." npm run db:seed
-   ```
-   This also adds the demo products and a few sample Bengaluru PIN codes. Replace them in the admin.
+4. **Create your admin login and load the starting products** (one time, all in the browser):
+   - In Vercel, open **Settings → Environment Variables** and add `SETUP_TOKEN` = any secret phrase of 12+ characters. Then **Deployments → ⋯ → Redeploy**.
+   - Open `https://<your-site>/setup`, enter that phrase, your name, email and a password, and keep "Load the … demo products" ticked.
+   - You're taken to sign in, then on to `/admin`. The setup page locks itself once an admin exists. You can now delete `SETUP_TOKEN` in Vercel.
+   - (Developers can do the same from a terminal: `DATABASE_URL=… SEED_ADMIN_EMAIL=… SEED_ADMIN_PASSWORD=… npm run db:seed`.)
 5. Optional but recommended: **Storage → Create → Blob** in the Vercel project. This switches on
    photo uploads in the admin (it adds `BLOB_READ_WRITE_TOKEN` for you). Redeploy afterwards.
 
