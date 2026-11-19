@@ -1,0 +1,128 @@
+@import "tailwindcss";
+
+/*
+ * Bay's design tokens — source of truth: Bay's Complete Branding Kit.
+ * Core palette hex values are taken from the kit's colour palette board.
+ * "Extended" tokens (burgundy, gold, rose, sage, milk) are derived from the
+ * kit's Jewels / Silks / Milk imagery for category theming only.
+ */
+@theme {
+  /* Core brand palette */
+  --color-forest: #0f3d2e;
+  /* Brief specifies #FFBB2D; the board image labels it #FDBB2D (visually identical). */
+  --color-turmeric: #ffbb2d;
+  /* Brief specifies #CC2828; the board image labels it #C62828. Confirm with the brand owner. */
+  --color-chilli: #cc2828;
+  --color-cobalt: #2563eb;
+  --color-cream: #f8f4e9;
+  --color-terracotta: #d97b56;
+
+  /* Tints / shades for UI states (derived from core palette) */
+  --color-forest-900: #0a2a20;
+  --color-forest-700: #15503d;
+  --color-forest-100: #dfe9e4;
+  --color-cream-200: #efe8d4;
+  --color-cream-300: #e4dbc0;
+  --color-ink: #17261f;
+  --color-ink-soft: #4a5a52;
+
+  /* Extended category accents */
+  --color-burgundy: #6b0f1a;
+  --color-gold: #c9a24b;
+  --color-rose: #c2415d;
+  --color-sage: #8fb59a;
+  --color-milk: #fffaf0;
+
+  --font-display: "Outfit Variable", "Outfit", ui-rounded, system-ui, sans-serif;
+  --font-sans: "Figtree Variable", "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --radius-card: 1.5rem;
+  --radius-pill: 999px;
+
+  --shadow-soft: 0 1px 2px rgb(15 61 46 / 0.06), 0 8px 24px rgb(15 61 46 / 0.08);
+  --shadow-lift: 0 2px 4px rgb(15 61 46 / 0.08), 0 18px 40px rgb(15 61 46 / 0.16);
+}
+
+:root {
+  color-scheme: light;
+  --background: var(--color-cream);
+  --foreground: var(--color-ink);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.015em;
+}
+
+/* Visible, brand-coloured keyboard focus (WCAG 2.2 AA: focus appearance) */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--color-cobalt);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 100;
+  background: var(--color-forest);
+  color: var(--color-cream);
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  transition: top 0.15s ease;
+}
+.skip-link:focus {
+  top: 1rem;
+}
+
+/* Subtle in-view animation, disabled for reduced-motion users */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.rise-in {
+  animation: rise-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* Hide scrollbars on horizontal chip rows while keeping them scrollable */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
