@@ -2,20 +2,20 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { siteConfig } from "@/lib/site-config";
 
-export function AnnouncementBar() {
-  const items = siteConfig.announcement.items;
+export function AnnouncementBar({ items = [] }: { items?: { text: string; href?: string }[] }) {
   const [index, setIndex] = useState(0);
 
   useEffect(() => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduce) return;
+    if (items.length < 2) return;
     const id = window.setInterval(() => setIndex((i) => (i + 1) % items.length), 4500);
     return () => window.clearInterval(id);
   }, [items.length]);
 
-  const current = items[index];
+  const current = items[index % Math.max(items.length, 1)];
+  if (!current) return null;
 
   return (
     <div className="bg-forest text-cream" role="region" aria-label="Announcements">

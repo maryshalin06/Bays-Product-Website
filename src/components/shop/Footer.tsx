@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Wordmark, Tagline } from "@/components/brand/Logo";
-import { siteConfig } from "@/lib/site-config";
+import { getSettings } from "@/lib/settings";
 import { NewsletterForm } from "./NewsletterForm";
 
 const columns = [
@@ -19,7 +19,7 @@ const columns = [
     title: "Customer service",
     links: [
       { label: "My account", href: "/account" },
-      { label: "Track an order", href: "/account/orders" },
+      { label: "Track an order", href: "/track" },
       { label: "Shipping & returns", href: "/legal/shipping-returns" },
       { label: "Contact us", href: "/contact" },
     ],
@@ -34,8 +34,9 @@ const columns = [
   },
 ];
 
-export function Footer() {
-  const { contact, social } = siteConfig;
+export async function Footer() {
+  const { business, social } = await getSettings();
+  const contact = { email: business.email, phone: business.phone, address: business.address };
   return (
     <footer className="mt-24 bg-forest text-cream">
       <div className="mx-auto grid max-w-7xl gap-12 px-4 py-14 sm:px-6 lg:grid-cols-[1.2fr_2fr]">
@@ -81,12 +82,12 @@ export function Footer() {
       <div className="border-t border-cream/15">
         <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-6 text-sm text-cream/75 sm:px-6 md:flex-row md:justify-between">
           <p>
-            © {new Date().getFullYear()} Bay&apos;s. All rights reserved.
+            © {new Date().getFullYear()} {business.legalName || "Bay's"}. All rights reserved.{business.gstin && ` GSTIN ${business.gstin}.`}{business.fssai && ` FSSAI ${business.fssai}.`}
           </p>
           <p>
             {contact.email || contact.phone || contact.address
               ? [contact.email, contact.phone, contact.address].filter(Boolean).join(" · ")
-              : "Company registration, FSSAI, GST and contact details to be added by the business owner."}
+              : null}
           </p>
         </div>
       </div>

@@ -5,10 +5,9 @@ import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
 import { formatPaise } from "@/lib/format";
-import { siteConfig } from "@/lib/site-config";
 import { useShop } from "./CartProvider";
 
-export function CartDrawer() {
+export function CartDrawer({ freeThresholdMinor }: { freeThresholdMinor: number }) {
   const { lines, subtotalInPaise, cartOpen, closeCart, setQuantity, removeLine, hydrated } = useShop();
   const ref = useRef<HTMLDialogElement>(null);
 
@@ -19,7 +18,7 @@ export function CartDrawer() {
     if (!cartOpen && dialog.open) dialog.close();
   }, [cartOpen]);
 
-  const threshold = siteConfig.freeShippingThresholdInPaise;
+  const threshold = Math.max(1, freeThresholdMinor);
   const remaining = Math.max(0, threshold - subtotalInPaise);
   const progress = Math.min(100, Math.round((subtotalInPaise / threshold) * 100));
 

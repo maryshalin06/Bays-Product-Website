@@ -111,7 +111,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       return token;
     },
     async session({ session, token }) {
-      if (token.uid) session.user.id = token.uid;
+      if (token.uid) session.user.id = token.uid as string;
       return session;
     },
   },
