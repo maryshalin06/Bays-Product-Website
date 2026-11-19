@@ -7,9 +7,9 @@ import { capturePayment, markPaymentFailed } from "@/lib/checkout";
 
 const schema = z.object({ providerOrderId: z.string().startsWith("sim_order_"), outcome: z.enum(["success", "failure"]) });
 
-/** DEVELOPMENT ONLY. Exercises the same capture path as the real webhook without a gateway. Unavailable in production. */
+/** Simulated payments: local development, or a deployment marked DEMO_STORE=true. Exercises the same capture path as the real webhook. */
 export async function POST(req: Request) {
-  if (process.env.NODE_ENV === "production" || paymentMode() !== "simulated") return fail("Not found.", 404);
+  if (paymentMode() !== "simulated") return fail("Not found.", 404);
   const parsed = schema.safeParse(await readJson(req));
   if (!parsed.success) return fail("Invalid request.", 422);
   const payment = await db.payment.findUnique({ where: { providerOrderId: parsed.data.providerOrderId }, include: { order: true } });

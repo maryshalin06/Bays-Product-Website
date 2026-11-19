@@ -3,7 +3,7 @@ import { AlertTriangle } from "lucide-react";
 import { db } from "@/lib/db";
 import { requirePermission } from "@/lib/auth/guards";
 import { formatPaise } from "@/lib/format";
-import { paymentMode } from "@/lib/env";
+import { isDemoStore, paymentMode } from "@/lib/env";
 import { getSettings } from "@/lib/settings";
 import { ORDER_STATUS_LABEL, STATUS_TONE } from "@/lib/orders";
 import { AdminHeader, Badge, Card, td, th } from "./ui";
@@ -33,7 +33,8 @@ export default async function Dashboard() {
     .slice(0, 8);
 
   const setup = [
-    paymentMode() !== "razorpay" && { text: "Online payments are in test mode. Add Razorpay keys to take real payments.", href: "/admin/settings" },
+    isDemoStore() && { text: "Demo store mode is on (DEMO_STORE). Remove it in your hosting settings before taking real orders.", href: "/admin/settings" },
+    paymentMode() !== "razorpay" && { text: paymentMode() === "simulated" ? "Payments are simulated. Add Razorpay keys to take real payments." : "Online payments are off. Add Razorpay keys to take payments.", href: "/admin/settings" },
     !settings.business.legalName && { text: "Add your legal business name, GSTIN, FSSAI and contact details.", href: "/admin/settings" },
     demoCount > 0 && { text: `${demoCount} demo product${demoCount === 1 ? " is" : "s are"} still published. Replace with real products.`, href: "/admin/products" },
     areas === 0 && { text: "No delivery PIN codes are set, so nobody can check out.", href: "/admin/delivery" },

@@ -60,6 +60,10 @@ The dashboard has a **"Before you go live"** checklist. Work through it:
 - Read the **Shipping & returns, Terms and Privacy** pages. They are templates, so have them
   reviewed and tell the developer what to change.
 
+## Demo or portfolio copy: simulated payments
+
+To let people try checkout without any payment account, add `DEMO_STORE` = `true` in Vercel and redeploy. A yellow "Demo store" banner appears on every page, and checkout shows a simulated payment screen. Nothing is charged. If Razorpay keys are added later, they take over. **Never set `DEMO_STORE` on the real store.**
+
 ## 5. Turn on real payments (Razorpay)
 
 1. Sign up at **razorpay.com** and complete business verification (KYC). You'll need PAN, a bank
