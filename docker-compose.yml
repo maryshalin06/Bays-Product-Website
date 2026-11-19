@@ -1,0 +1,15 @@
+# Local database for trying the store on your own computer.
+# Start it with:  docker compose up -d     (stop with: docker compose down)
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: bays
+    ports:
+      - "5432:5432"
+    volumes:
+      - bays-db:/var/lib/postgresql/data
+volumes:
+  bays-db:
